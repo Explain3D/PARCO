@@ -1,0 +1,104 @@
+# MAST normal-cohort rules (frozen).
+#
+# Operator-log-derived silver labels ONLY (not official ground truth).
+# Field used: postshot_description (case-insensitive).
+
+version: 1
+label_field: postshot_description
+
+success_phrases:
+  - id: good_shot
+    pattern: '\bgood shots?\b'
+    family: good
+  - id: good_plasma
+    pattern: '\bgood plasma\b'
+    family: good
+  - id: good_discharge
+    pattern: '\bgood discharges?\b'
+    family: good
+  - id: ran_fine
+    pattern: '\bran[s]? fine\b'
+    family: ran_fine
+  - id: full_length
+    pattern: 'full[- ]length'
+    family: full_length
+  - id: plasma_ok
+    pattern: '\bplasma ok\b'
+    family: plasma_ok
+  - id: flat_top
+    pattern: 'flat[- ]?top'
+    family: flat_top
+    auxiliary: true
+
+exact_ok_rule: true
+
+primary_rule_priority:
+  - good_shot
+  - good_plasma
+  - good_discharge
+  - ran_fine
+  - full_length
+  - plasma_ok
+  - exact_ok
+  - flat_top
+
+hard_exclusions:
+  - id: disrupt
+    pattern: 'disrup'
+  - id: vde
+    pattern: '\bvde\b'
+  - id: vertical_displacement
+    pattern: 'vertical displacement'
+  - id: lost_vertical_control
+    pattern: 'lost vertical control'
+  - id: abort
+    pattern: 'abort'
+  - id: no_plasma
+    pattern: '\bno plasma\b'
+  - id: dud
+    pattern: '\bdud\b'
+  - id: breakdown_failure
+    pattern: 'breakdowns?\s+(fail|failed|failure|fails)'
+  - id: no_breakdown
+    pattern: '\bno breakdown\b'
+  - id: bad_shot
+    pattern: '\bbad shot\b'
+  - id: unstable
+    pattern: 'unstable'
+  - id: terminated
+    pattern: 'terminat'
+  - id: ended_early
+    pattern: 'end(ed|s)?\s+early'
+  - id: early_end
+    pattern: 'early\s+(end|terminat)'
+  - id: short_plasma
+    pattern: 'short plasma'
+  - id: not_full_length
+    pattern: 'not full[- ]length'
+  - id: didnt_run_full_length
+    pattern: "didn['’]?t run full[- ]length"
+  - id: trip
+    pattern: 'trip'
+  - id: fault
+    pattern: '\bfault'
+  - id: flat_top_not_achieved
+    pattern: 'flat[- ]?top\s+not\s+achieved'
+  - id: no_flat_top
+    pattern: '\bno flat[- ]?top\b'
+  - id: short_flat_top
+    pattern: 'short\s+flat[- ]?top'
+  - id: flat_top_short
+    pattern: 'flat[- ]?top[^.\n]{0,15}short'
+  - id: only_ms_flat_top
+    pattern: 'only\s+\d+(?:\.\d+)?\s*ms[^.\n]{0,25}flat[- ]?top'
+
+negation_tokens: '(not|no|never|wasn|isn|didn|doesn|couldn|without)'
+negation_lookback_chars: 40
+clause_boundary: '[.!?;,\n]'
+
+eligibility:
+  min_duration_ms: 350
+  config_B_history_ms: 100
+  config_B_forecast_ms: 50
+  config_B_stride_ms: 5
+  ip_negative_allowed: false

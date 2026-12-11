@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# PARCO project outputs and artifacts
+outputs/
+*.pt
+*.npz

@@ -1,0 +1,99 @@
+# MAST operator-log silver-label rules (frozen).
+#
+# Operator-log-derived silver labels ONLY (not official ground truth).
+# Field used: postshot_description (case-insensitive).
+# Priority order: conflict -> negative -> positive -> uncertain -> contextual -> ran_fine -> unlabeled.
+
+version: 1
+label_field: postshot_description
+excluded_reason_ip_negative: ip_negative_mvp
+
+contextual:
+  - id: ctx_previous
+    pattern: 'previous disruptions?'
+  - id: ctx_earlier
+    pattern: 'earlier disruptions?'
+  - id: ctx_previous_shots
+    pattern: 'previous shots? disrupted'
+  - id: ctx_study
+    pattern: 'study(ing)? disruptions?'
+  - id: ctx_experiment
+    pattern: 'disruption (experiment|objective|database)'
+  - id: ctx_avoid
+    pattern: 'avoid(ing)? disruptions?'
+  - id: ctx_prevent
+    pattern: 'prevent(ing)? disruptions?'
+  - id: ctx_similar
+    pattern: 'similar to (the )?disruption'
+  - id: ctx_database
+    pattern: 'disruption database'
+
+negative:
+  - id: neg_no
+    pattern: 'no disruptions?'
+  - id: neg_without
+    pattern: 'without disruptions?'
+  - id: neg_did_not
+    pattern: 'did not disrupt'
+  - id: neg_didnt
+    pattern: "didn['’]?t disrupt"
+  - id: neg_does_not
+    pattern: 'does not disrupt'
+  - id: neg_doesnt
+    pattern: "doesn['’]?t disrupt"
+  - id: neg_not_disrupted
+    pattern: 'not disrupted'
+  - id: neg_non_disruptive
+    pattern: 'non[- ]disruptive'
+
+uncertain:
+  - id: unc_possibly
+    pattern: 'possibly (disrupt|disrupted|disrupts)'
+  - id: unc_maybe
+    pattern: 'maybe (disrupt|disrupted|disrupts)'
+  - id: unc_likely
+    pattern: 'likely (to )?(disrupt|disrupted|disrupts)'
+  - id: unc_may
+    pattern: 'may (have )?(disrupt|disrupted|disrupts)'
+  - id: unc_might
+    pattern: 'might (have )?(disrupt|disrupted|disrupts)'
+
+positive:
+  - id: pos_at_about_around
+    pattern: '(disruption|disruptions|disrupt|disrupts|disrupted) (at|about|around)'
+  - id: pos_early_verb
+    pattern: '(disrupt|disrupts|disrupted) early'
+  - id: pos_early_noun
+    pattern: 'early disruption'
+  - id: pos_vertical
+    pattern: 'vertical disruption'
+  - id: pos_plasma
+    pattern: 'plasma (still )?(disrupt|disrupts|disrupted)'
+  - id: pos_eventual
+    pattern: 'eventual disruption'
+  - id: pos_runs_until
+    pattern: 'runs? until disruption'
+  - id: pos_divertor
+    pattern: 'disrupts? on (the )?(lower|upper) divertor'
+  - id: pos_disrupts_up
+    pattern: 'disrupts? up'
+  - id: pos_from
+    pattern: '(disrupt|disrupts|disrupted) from'
+  - id: pos_lost_vertical_control
+    pattern: 'lost vertical control'
+    requires_disrupt_word: true
+
+time_extraction:
+  window_chars: 120
+  patterns:
+    - name: ms
+      regex: '(\d+(?:\.\d+)?)\s*ms'
+      scale_ms: 1.0
+    - name: seconds_with_unit
+      regex: '(\d+(?:\.\d+)?)\s*s\b'
+      scale_ms: 1000.0
+    - name: bare_decimal_seconds
+      regex: '(?<![\d.])(\d+\.\d{2,3})(?![\d.])'
+      scale_ms: 1000.0
+  min_bare_seconds: 0.05
+  max_bare_seconds: 2.0
